@@ -5,6 +5,7 @@ import { AdminLayout } from "../layouts/AdminLayout";
 import { RoutePlaceholder } from "../components/RoutePlaceholder";
 import { NotFound } from "../components/NotFound";
 import { AdminNotFound } from "../components/AdminNotFound";
+import { HomePage } from "../pages/public/HomePage";
 
 export const router = createBrowserRouter([
   {
@@ -16,7 +17,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <RoutePlaceholder title="Home" />,
+            element: <HomePage />,
           },
           {
             path: "properties",
