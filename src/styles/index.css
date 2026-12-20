@@ -13,3 +13,18 @@ body {
   min-height: 100vh;
   margin: 0;
 }
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
