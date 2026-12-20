@@ -7,6 +7,21 @@ MVP screens and product interactions have not been implemented.
 The supplied PRD and design references are kept at the project root and in the
 `verinest/` directory. They have not been moved or modified.
 
+## Phase 3 design system
+
+The VeriNest design system is defined in `src/styles/index.css` and
+`src/components/ui/`.
+
+- `Button` provides primary, secondary, accent, danger, and ghost actions.
+- `Input` provides labelled text fields with hints and accessible errors.
+- `Select` provides consistent native dropdowns with a branded disclosure icon.
+- `Textarea` provides labelled multi-line fields for descriptions and notes.
+- `Badge` communicates publication, agent-review, verification, and alert states.
+- `Card` provides the elevated white content surface used for listings and panels.
+- `Container` constrains desktop layouts and maintains responsive page gutters.
+- `SectionHeading` creates consistent mobile and desktop section titles.
+- `Brand` preserves the logo mark and VeriNest wordmark treatment.
+
 ## Requirements
 
 - Node.js 20.19+ or 22.12+
