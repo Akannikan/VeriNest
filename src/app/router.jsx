@@ -4,6 +4,7 @@ import { PublicLayout } from "../layouts/PublicLayout";
 import { AdminLayout } from "../layouts/AdminLayout";
 import { RoutePlaceholder } from "../components/RoutePlaceholder";
 import { NotFound } from "../components/NotFound";
+import { AdminNotFound } from "../components/AdminNotFound";
 
 export const router = createBrowserRouter([
   {
@@ -38,6 +39,10 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: <RoutePlaceholder title="Admin" />,
+          },
+          {
+            path: "*",
+            element: <AdminNotFound />,
           },
         ],
       },

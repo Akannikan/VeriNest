@@ -23,6 +23,7 @@ export function AdminLayout() {
       setIsMobile(event.matches);
       if (!event.matches) {
         setSidebarOpen(false);
+        triggerRef.current?.blur();
       }
     }
 
@@ -34,7 +35,19 @@ export function AdminLayout() {
   const closeSidebar = useCallback((restoreFocus = true) => {
     setSidebarOpen(false);
     if (restoreFocus) {
-      window.requestAnimationFrame(() => triggerRef.current?.focus());
+      window.requestAnimationFrame(() => {
+        if (!window.matchMedia("(max-width: 1023px)").matches) return;
+
+        const trigger = triggerRef.current;
+        if (
+          trigger &&
+          !trigger.disabled &&
+          trigger.getAttribute("aria-hidden") !== "true" &&
+          trigger.getClientRects().length > 0
+        ) {
+          trigger.focus();
+        }
+      });
     }
   }, []);
 
