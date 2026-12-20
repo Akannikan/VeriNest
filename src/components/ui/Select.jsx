@@ -7,7 +7,10 @@ export const Select = forwardRef(function Select(
 ) {
   const generatedId = useId();
   const selectId = id || generatedId;
-  const describedBy = error ? `${selectId}-error` : hint ? `${selectId}-hint` : undefined;
+  const describedBy =
+    [hint && `${selectId}-hint`, error && `${selectId}-error`]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className={className}>

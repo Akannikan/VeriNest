@@ -1,8 +1,11 @@
 const tones = {
-  verified: "bg-brand-teal-100 text-brand-teal-600",
+  "agent-reviewed": "bg-brand-purple-100 text-brand-purple-900",
+  "agent-not-reviewed": "bg-slate-100 text-slate-600",
+  inspected: "bg-brand-teal-100 text-brand-teal-600",
+  "not-inspected": "bg-slate-100 text-slate-600",
   pending: "bg-brand-gold-100 text-[#92610a]",
-  reviewed: "bg-brand-purple-100 text-brand-purple-900",
   rejected: "bg-brand-burgundy-100 text-brand-burgundy-700",
+  unavailable: "bg-brand-burgundy-100 text-brand-burgundy-700",
   neutral: "bg-slate-100 text-slate-600",
 };
 

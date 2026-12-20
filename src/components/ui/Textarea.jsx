@@ -6,7 +6,10 @@ export const Textarea = forwardRef(function Textarea(
 ) {
   const generatedId = useId();
   const textareaId = id || generatedId;
-  const describedBy = error ? `${textareaId}-error` : hint ? `${textareaId}-hint` : undefined;
+  const describedBy =
+    [hint && `${textareaId}-hint`, error && `${textareaId}-error`]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className={className}>

@@ -6,7 +6,10 @@ export const Input = forwardRef(function Input(
 ) {
   const generatedId = useId();
   const inputId = id || generatedId;
-  const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
+  const describedBy =
+    [hint && `${inputId}-hint`, error && `${inputId}-error`]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   return (
     <div className={className}>

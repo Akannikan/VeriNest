@@ -20,17 +20,34 @@ const sizes = {
 };
 
 export const Button = forwardRef(function Button(
-  { className = "", variant = "primary", size = "md", type = "button", children, ...props },
+  {
+    className = "",
+    variant = "primary",
+    size = "md",
+    type = "button",
+    loading = false,
+    disabled = false,
+    children,
+    ...props
+  },
   ref,
 ) {
   return (
     <button
       ref={ref}
       type={type}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
       className={`inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-purple-600/30 disabled:pointer-events-none disabled:opacity-50 ${sizes[size]} ${variants[variant]} ${className}`}
       {...props}
     >
-      {children}
+      {loading && (
+        <span
+          aria-hidden="true"
+          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+        />
+      )}
+      <span>{loading ? "Loading..." : children}</span>
     </button>
   );
 });
