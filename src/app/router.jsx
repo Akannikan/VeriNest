@@ -1,9 +1,41 @@
 import { createBrowserRouter } from "react-router-dom";
 import { App } from "./App.jsx";
+import { PublicLayout } from "../layouts/PublicLayout";
+import { AdminLayout } from "../layouts/AdminLayout";
+import { RoutePlaceholder } from "../components/RoutePlaceholder";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
+    children: [
+      {
+        element: <PublicLayout />,
+        children: [
+          {
+            index: true,
+            element: <RoutePlaceholder title="Home" />,
+          },
+          {
+            path: "properties",
+            element: <RoutePlaceholder title="Browse Properties" />,
+          },
+          {
+            path: "submit-property",
+            element: <RoutePlaceholder title="Submit a Property" />,
+          },
+        ],
+      },
+      {
+        path: "admin",
+        element: <AdminLayout />,
+        children: [
+          {
+            index: true,
+            element: <RoutePlaceholder title="Admin" />,
+          },
+        ],
+      },
+    ],
   },
 ]);
