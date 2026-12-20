@@ -3,6 +3,7 @@ import { App } from "./App.jsx";
 import { PublicLayout } from "../layouts/PublicLayout";
 import { AdminLayout } from "../layouts/AdminLayout";
 import { RoutePlaceholder } from "../components/RoutePlaceholder";
+import { NotFound } from "../components/NotFound";
 
 export const router = createBrowserRouter([
   {
@@ -23,6 +24,10 @@ export const router = createBrowserRouter([
           {
             path: "submit-property",
             element: <RoutePlaceholder title="Submit a Property" />,
+          },
+          {
+            path: "*",
+            element: <NotFound />,
           },
         ],
       },

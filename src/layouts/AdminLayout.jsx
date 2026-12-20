@@ -1,5 +1,5 @@
 import { LayoutDashboard, Menu, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { Brand } from "../components/Brand";
 import { Button } from "../components/ui/Button";
@@ -7,19 +7,78 @@ import { Container } from "../components/ui/Container";
 
 export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 1023px)").matches
+      : false,
+  );
+  const triggerRef = useRef(null);
+  const sidebarRef = useRef(null);
+  const closeButtonRef = useRef(null);
 
   useEffect(() => {
-    if (!sidebarOpen) return undefined;
+    const mediaQuery = window.matchMedia("(max-width: 1023px)");
 
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
+    function handleViewportChange(event) {
+      setIsMobile(event.matches);
+      if (!event.matches) {
         setSidebarOpen(false);
       }
     }
 
+    handleViewportChange(mediaQuery);
+    mediaQuery.addEventListener("change", handleViewportChange);
+    return () => mediaQuery.removeEventListener("change", handleViewportChange);
+  }, []);
+
+  const closeSidebar = useCallback((restoreFocus = true) => {
+    setSidebarOpen(false);
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => triggerRef.current?.focus());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile || !sidebarOpen) return undefined;
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        closeSidebar();
+        return;
+      }
+
+      if (event.key !== "Tab" || !sidebarRef.current) return;
+
+      const focusableElements = Array.from(
+        sidebarRef.current.querySelectorAll(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => !element.hasAttribute("hidden"));
+
+      if (focusableElements.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (!sidebarRef.current.contains(document.activeElement)) {
+        event.preventDefault();
+        firstElement.focus();
+      } else if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
     document.addEventListener("keydown", handleKeyDown);
+    window.requestAnimationFrame(() => closeButtonRef.current?.focus());
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [sidebarOpen]);
+  }, [closeSidebar, isMobile, sidebarOpen]);
 
   return (
     <div className="min-h-screen bg-neutral-50">
@@ -27,6 +86,7 @@ export function AdminLayout() {
         <Container className="flex h-16 items-center justify-between">
           <Brand compact />
           <Button
+            ref={triggerRef}
             variant="ghost"
             size="sm"
             className="px-2"
@@ -41,17 +101,23 @@ export function AdminLayout() {
       </header>
 
       <aside
-        className={`${sidebarOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-50 w-72 bg-brand-purple-950 px-5 py-6 transition-transform duration-200 lg:translate-x-0`}
+        ref={sidebarRef}
+        role={isMobile && sidebarOpen ? "dialog" : undefined}
+        aria-modal={isMobile && sidebarOpen ? "true" : undefined}
         aria-label="Admin navigation"
+        aria-hidden={isMobile && !sidebarOpen ? "true" : undefined}
+        inert={isMobile && !sidebarOpen ? "" : undefined}
+        className={`${sidebarOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-50 w-72 bg-brand-purple-950 px-5 py-6 transition-transform duration-200 lg:translate-x-0`}
       >
         <div className="flex items-center justify-between">
           <Brand light />
           <Button
+            ref={closeButtonRef}
             variant="ghost"
             size="sm"
             className="px-2 text-white hover:bg-white/10 lg:hidden"
             aria-label="Close admin navigation"
-            onClick={() => setSidebarOpen(false)}
+            onClick={() => closeSidebar()}
           >
             <Menu className="h-5 w-5" />
           </Button>
@@ -61,6 +127,9 @@ export function AdminLayout() {
           <NavLink
             to="/admin"
             end
+            onClick={() => {
+              if (isMobile) closeSidebar();
+            }}
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-md px-4 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/30 ${
                 isActive ? "bg-brand-purple-700 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
@@ -85,7 +154,7 @@ export function AdminLayout() {
           type="button"
           className="fixed inset-0 z-40 bg-slate-950/30 lg:hidden"
           aria-label="Close admin navigation"
-          onClick={() => setSidebarOpen(false)}
+          onClick={() => closeSidebar()}
         />
       )}
 

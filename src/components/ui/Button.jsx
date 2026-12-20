@@ -21,6 +21,7 @@ const sizes = {
 
 export const Button = forwardRef(function Button(
   {
+    as: Component = "button",
     className = "",
     variant = "primary",
     size = "md",
@@ -33,9 +34,9 @@ export const Button = forwardRef(function Button(
   ref,
 ) {
   return (
-    <button
+    <Component
       ref={ref}
-      type={type}
+      type={Component === "button" ? type : undefined}
       aria-busy={loading || undefined}
       disabled={disabled || loading}
       className={`inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-purple-600/30 disabled:pointer-events-none disabled:opacity-50 ${sizes[size]} ${variants[variant]} ${className}`}
@@ -48,6 +49,6 @@ export const Button = forwardRef(function Button(
         />
       )}
       <span>{loading ? "Loading..." : children}</span>
-    </button>
+    </Component>
   );
 });
