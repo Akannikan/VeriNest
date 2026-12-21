@@ -7,7 +7,9 @@ export const sampleListings = [
     bedrooms: 3,
     bathrooms: 3,
     propertyType: "Apartment",
-    status: "Published",
+    publicationStatus: "Published",
+    agentIdentityReviewStatus: "Details reviewed",
+    physicalInspectionStatus: "Not inspected",
     image:
       "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85",
   },
@@ -19,7 +21,9 @@ export const sampleListings = [
     bedrooms: 2,
     bathrooms: 2,
     propertyType: "Flat",
-    status: "Published",
+    publicationStatus: "Published",
+    agentIdentityReviewStatus: "Not reviewed",
+    physicalInspectionStatus: "Inspected",
     image:
       "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=85",
   },
@@ -31,7 +35,9 @@ export const sampleListings = [
     bedrooms: 2,
     bathrooms: 1,
     propertyType: "Self contain",
-    status: "Pending review",
+    publicationStatus: "Pending review",
+    agentIdentityReviewStatus: "Not reviewed",
+    physicalInspectionStatus: "Not inspected",
     image:
       "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=85",
   },
@@ -43,7 +49,9 @@ export const sampleListings = [
     bedrooms: 4,
     bathrooms: 4,
     propertyType: "Duplex",
-    status: "Published",
+    publicationStatus: "Published",
+    agentIdentityReviewStatus: "Details reviewed",
+    physicalInspectionStatus: "Inspected",
     image:
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=85",
   },

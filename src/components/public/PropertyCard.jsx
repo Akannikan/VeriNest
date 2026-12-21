@@ -4,30 +4,26 @@ import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 
 export function PropertyCard({ listing }) {
-  const isPublished = listing.status === "Published";
-
   return (
-    <Card interactive as={Link} to="/properties" className="block min-w-[17rem] overflow-hidden sm:min-w-0">
+    <Card
+      as={Link}
+      to="/properties"
+      className="block min-w-[17rem] overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-purple-600/30 sm:min-w-0"
+    >
       <div className="relative h-44 overflow-hidden sm:h-48">
         <img
           src={listing.image}
           alt=""
           className="h-full w-full object-cover"
         />
-        {isPublished ? (
-          <Badge tone="inspected" className="absolute left-3 top-3 bg-white text-brand-teal-600 shadow-card">
-            Sample listing
-          </Badge>
-        ) : (
-          <Badge tone="pending" className="absolute left-3 top-3 bg-white shadow-card">
-            Demo - pending
-          </Badge>
-        )}
+        <Badge tone="neutral" className="absolute left-3 top-3 bg-white shadow-card">
+          Sample listing
+        </Badge>
       </div>
 
       <div className="p-4">
         <p className="text-lg font-black text-brand-purple-900">
-          N{listing.rent}
+          ₦{listing.rent}
           <span className="ml-1 text-xs font-medium text-slate-500">/year</span>
         </p>
         <h3 className="mt-1 font-bold text-slate-900">{listing.title}</h3>

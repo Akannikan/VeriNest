@@ -19,10 +19,10 @@ import { Input } from "../../components/ui/Input";
 import { SectionHeading } from "../../components/ui/SectionHeading";
 
 const quickFilters = [
-  { label: "All areas", icon: MapPin, query: "" },
-  { label: "For rent", icon: Building2, query: "rent" },
-  { label: "Budget", icon: WalletCards, query: "budget" },
-  { label: "Bedrooms", icon: House, query: "bedrooms" },
+  { label: "All areas", icon: MapPin, filter: "area" },
+  { label: "For rent", icon: Building2, filter: "rent" },
+  { label: "Budget", icon: WalletCards, filter: "budget" },
+  { label: "Bedrooms", icon: House, filter: "bedrooms" },
 ];
 
 export function HomePage() {
@@ -31,11 +31,12 @@ export function HomePage() {
 
   function handleSearch(event) {
     event.preventDefault();
-    navigate(query.trim() ? `/properties?q=${encodeURIComponent(query.trim())}` : "/properties");
+    const search = query.trim();
+    navigate(search ? `/properties?search=${encodeURIComponent(search)}` : "/properties");
   }
 
-  function openFilter(filterQuery) {
-    navigate(filterQuery ? `/properties?filter=${encodeURIComponent(filterQuery)}` : "/properties");
+  function openFilter(filter) {
+    navigate(`/properties?filter=${encodeURIComponent(filter)}`);
   }
 
   return (
@@ -68,7 +69,7 @@ export function HomePage() {
                 onChange={(event) => setQuery(event.target.value)}
                 aria-label="Search area or property"
                 placeholder="Search area, estate or property"
-                className="w-full"
+                className="w-full pl-11"
               />
             </div>
             <Button type="submit" size="md" className="w-full sm:w-auto">
@@ -76,17 +77,20 @@ export function HomePage() {
               Search
             </Button>
           </form>
+          <p className="mx-auto mt-3 max-w-3xl text-center text-xs text-slate-500">
+            Search and filter selections will be used in Browse Properties; results are not available yet.
+          </p>
         </Container>
       </section>
 
       <section className="border-b border-slate-100 bg-neutral-50">
         <Container className="py-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {quickFilters.map(({ label, icon: Icon, query: filterQuery }) => (
+            {quickFilters.map(({ label, icon: Icon, filter }) => (
               <button
                 key={label}
                 type="button"
-                onClick={() => openFilter(filterQuery)}
+                onClick={() => openFilter(filter)}
                 className="flex min-h-20 items-center gap-3 rounded-lg border border-slate-100 bg-white px-4 text-left shadow-card transition-colors hover:border-brand-purple-100 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-purple-600/30"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-brand-purple-100 text-brand-purple-900">
@@ -122,9 +126,11 @@ export function HomePage() {
           />
 
           <div className="hide-scrollbar grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {sampleListings.map((listing) => (
-              <PropertyCard key={listing.id} listing={listing} />
-            ))}
+            {sampleListings
+              .filter((listing) => listing.publicationStatus === "Published")
+              .map((listing) => (
+                <PropertyCard key={listing.id} listing={listing} />
+              ))}
           </div>
         </Container>
       </section>
