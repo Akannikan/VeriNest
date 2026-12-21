@@ -41,6 +41,14 @@ function rentAsNumber(rent) {
   return Number(rent.replaceAll(",", ""));
 }
 
+function readNumberParam(params, key, fallback) {
+  const value = params.get(key);
+  if (value === null || value === "") return fallback;
+
+  const parsedValue = Number(value);
+  return Number.isFinite(parsedValue) ? parsedValue : fallback;
+}
+
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(searchParams.get("search") || "");
@@ -62,8 +70,8 @@ export function SearchPage() {
   const results = useMemo(() => {
     const search = (searchParams.get("search") || "").trim().toLowerCase();
     const area = searchParams.get("area") || "";
-    const minRent = Number(searchParams.get("minRent")) || 0;
-    const maxRent = Number(searchParams.get("maxRent")) || Infinity;
+    const minRent = readNumberParam(searchParams, "minRent", 0);
+    const maxRent = readNumberParam(searchParams, "maxRent", Infinity);
     const bedrooms = searchParams.get("bedrooms") || "";
     const propertyType = searchParams.get("propertyType") || "";
     const transactionType =
@@ -174,6 +182,7 @@ export function SearchPage() {
         <SectionHeading
           eyebrow="Ilorin, Kwara State"
           title="Browse Properties"
+          titleAs="h1"
           description="Search published rental listings across Ilorin."
         />
 
