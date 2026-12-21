@@ -283,6 +283,7 @@ export function SearchPage() {
           <form
             id="property-filters"
             onSubmit={applyFilters}
+            noValidate
             className="mt-4 rounded-lg border border-slate-100 bg-white p-4 shadow-card sm:p-5"
           >
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
