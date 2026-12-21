@@ -6,6 +6,7 @@ import { RoutePlaceholder } from "../components/RoutePlaceholder";
 import { NotFound } from "../components/NotFound";
 import { AdminNotFound } from "../components/AdminNotFound";
 import { HomePage } from "../pages/public/HomePage";
+import { SearchPage } from "../pages/public/SearchPage";
 
 export const router = createBrowserRouter([
   {
@@ -21,7 +22,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "properties",
-            element: <RoutePlaceholder title="Browse Properties" />,
+            element: <SearchPage />,
           },
           {
             path: "submit-property",

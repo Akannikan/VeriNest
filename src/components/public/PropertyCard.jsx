@@ -3,12 +3,19 @@ import { Link } from "react-router-dom";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 
-export function PropertyCard({ listing }) {
+export function PropertyCard({ listing, to = "/properties", showVerificationStatuses = false }) {
+  const isAgentReviewed = listing.agentIdentityReviewStatus === "Details reviewed";
+  const isPropertyInspected = listing.physicalInspectionStatus === "Inspected";
+
   return (
     <Card
-      as={Link}
-      to="/properties"
-      className="block min-w-[17rem] overflow-hidden transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-purple-600/30 sm:min-w-0"
+      as={to ? Link : "article"}
+      {...(to ? { to } : {})}
+      className={`block min-w-[17rem] overflow-hidden sm:min-w-0 ${
+        to
+          ? "transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-purple-600/30"
+          : ""
+      }`}
     >
       <div className="relative h-44 overflow-hidden sm:h-48">
         <img
@@ -41,6 +48,16 @@ export function PropertyCard({ listing }) {
             {listing.bathrooms} baths
           </span>
         </div>
+        {showVerificationStatuses && (
+          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
+            <Badge tone={isAgentReviewed ? "agent-reviewed" : "agent-not-reviewed"}>
+              Agent details {isAgentReviewed ? "reviewed" : "not reviewed"}
+            </Badge>
+            <Badge tone={isPropertyInspected ? "inspected" : "not-inspected"}>
+              Property {isPropertyInspected ? "inspected" : "not inspected"}
+            </Badge>
+          </div>
+        )}
       </div>
     </Card>
   );
