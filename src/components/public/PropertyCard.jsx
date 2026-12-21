@@ -51,10 +51,10 @@ export function PropertyCard({ listing, to = "/properties", showVerificationStat
         {showVerificationStatuses && (
           <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
             <Badge tone={isAgentReviewed ? "agent-reviewed" : "agent-not-reviewed"}>
-              Agent details {isAgentReviewed ? "reviewed" : "not reviewed"}
+              Agent identity: {isAgentReviewed ? "Reviewed" : "Not reviewed"}
             </Badge>
             <Badge tone={isPropertyInspected ? "inspected" : "not-inspected"}>
-              Property {isPropertyInspected ? "inspected" : "not inspected"}
+              Physical inspection: {isPropertyInspected ? "Inspected" : "Not inspected"}
             </Badge>
           </div>
         )}

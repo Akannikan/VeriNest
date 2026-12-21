@@ -7,7 +7,6 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PropertyCard } from "../../components/public/PropertyCard";
-import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Container } from "../../components/ui/Container";
 import { Input } from "../../components/ui/Input";
@@ -24,16 +23,32 @@ const propertyTypes = [
   ...new Set(publishedListings.map((listing) => listing.propertyType)),
 ].sort();
 
+const quickFilterMap = {
+  rent: { transactionType: "Rent" },
+  buy: { transactionType: "Sale" },
+  apartment: { propertyType: "Apartment" },
+  duplex: { propertyType: "Duplex" },
+  area: {},
+  budget: {},
+  bedrooms: {},
+};
+
+function getQuickFilterValues(params) {
+  return quickFilterMap[params.get("filter")] || {};
+}
+
 function readDraftFilters(params) {
+  const quickFilterValues = getQuickFilterValues(params);
+
   return {
     area: params.get("area") || "",
     minRent: params.get("minRent") || "",
     maxRent: params.get("maxRent") || "",
     bedrooms: params.get("bedrooms") || "",
-    propertyType: params.get("propertyType") || "",
+    propertyType:
+      params.get("propertyType") || quickFilterValues.propertyType || "",
     transactionType:
-      params.get("transactionType") ||
-      (params.get("filter") === "rent" ? "Rent" : ""),
+      params.get("transactionType") || quickFilterValues.transactionType || "",
   };
 }
 
@@ -46,7 +61,17 @@ function readNumberParam(params, key, fallback) {
   if (value === null || value === "") return fallback;
 
   const parsedValue = Number(value);
-  return Number.isFinite(parsedValue) ? parsedValue : fallback;
+  return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : fallback;
+}
+
+function readRentInput(value) {
+  if (value === "") return null;
+  const parsedValue = Number(value);
+  return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : null;
+}
+
+function isSupportedBedroomFilter(value) {
+  return ["", "1", "2", "3", "4+"].includes(value);
 }
 
 export function SearchPage() {
@@ -58,13 +83,13 @@ export function SearchPage() {
   const [filtersOpen, setFiltersOpen] = useState(
     Boolean(searchParams.get("filter")),
   );
+  const [rentRangeError, setRentRangeError] = useState("");
 
   useEffect(() => {
     setSearchInput(searchParams.get("search") || "");
     setDraftFilters(readDraftFilters(searchParams));
-    if (searchParams.get("filter")) {
-      setFiltersOpen(true);
-    }
+    setFiltersOpen(Boolean(searchParams.get("filter")));
+    setRentRangeError("");
   }, [searchParams]);
 
   const results = useMemo(() => {
@@ -73,10 +98,13 @@ export function SearchPage() {
     const minRent = readNumberParam(searchParams, "minRent", 0);
     const maxRent = readNumberParam(searchParams, "maxRent", Infinity);
     const bedrooms = searchParams.get("bedrooms") || "";
-    const propertyType = searchParams.get("propertyType") || "";
+    const quickFilterValues = getQuickFilterValues(searchParams);
     const transactionType =
-      searchParams.get("transactionType") ||
-      (searchParams.get("filter") === "rent" ? "Rent" : "");
+      searchParams.get("transactionType") || quickFilterValues.transactionType || "";
+    const resolvedPropertyType =
+      searchParams.get("propertyType") || quickFilterValues.propertyType || "";
+    const supportedTransactionType =
+      ["Rent", "Sale"].includes(transactionType) ? transactionType : "";
 
     const filtered = publishedListings.filter((listing) => {
       const matchesSearch =
@@ -88,11 +116,13 @@ export function SearchPage() {
       const listingRent = rentAsNumber(listing.rent);
       const matchesBudget = listingRent >= minRent && listingRent <= maxRent;
       const matchesBedrooms =
+        !isSupportedBedroomFilter(bedrooms) ||
         !bedrooms ||
         (bedrooms === "4+" ? listing.bedrooms >= 4 : listing.bedrooms === Number(bedrooms));
-      const matchesType = !propertyType || listing.propertyType === propertyType;
+        const matchesType = !resolvedPropertyType || listing.propertyType === resolvedPropertyType;
       const matchesTransaction =
-        !transactionType || listing.transactionType === transactionType;
+          !supportedTransactionType ||
+          listing.transactionType === supportedTransactionType;
 
       return (
         matchesSearch &&
@@ -104,14 +134,18 @@ export function SearchPage() {
       );
     });
 
-    const sort = searchParams.get("sort") || "recommended";
+    const requestedSort = searchParams.get("sort");
+    const sort = ["rent-low", "rent-high"].includes(requestedSort)
+      ? requestedSort
+      : "recommended";
+    const sorted = [...filtered];
     if (sort === "rent-low") {
-      filtered.sort((a, b) => rentAsNumber(a.rent) - rentAsNumber(b.rent));
+      sorted.sort((a, b) => rentAsNumber(a.rent) - rentAsNumber(b.rent));
     } else if (sort === "rent-high") {
-      filtered.sort((a, b) => rentAsNumber(b.rent) - rentAsNumber(a.rent));
+      sorted.sort((a, b) => rentAsNumber(b.rent) - rentAsNumber(a.rent));
     }
 
-    return filtered;
+    return sorted;
   }, [searchParams]);
 
   function submitSearch(event) {
@@ -123,8 +157,10 @@ export function SearchPage() {
     } else {
       nextParams.delete("search");
     }
-    if (nextParams.get("filter") === "rent") {
-      nextParams.set("transactionType", "Rent");
+
+    const quickFilterValues = getQuickFilterValues(nextParams);
+    for (const [key, value] of Object.entries(quickFilterValues)) {
+      nextParams.set(key, value);
     }
     nextParams.delete("filter");
     setSearchParams(nextParams);
@@ -132,6 +168,23 @@ export function SearchPage() {
 
   function applyFilters(event) {
     event.preventDefault();
+    const minRent = readRentInput(draftFilters.minRent);
+    const maxRent = readRentInput(draftFilters.maxRent);
+
+    if (
+      (draftFilters.minRent !== "" && minRent === null) ||
+      (draftFilters.maxRent !== "" && maxRent === null)
+    ) {
+      setRentRangeError("Enter zero or a positive amount for rent.");
+      return;
+    }
+
+    if (minRent !== null && maxRent !== null && minRent > maxRent) {
+      setRentRangeError("Minimum rent cannot be greater than maximum rent.");
+      return;
+    }
+
+    setRentRangeError("");
     const nextParams = new URLSearchParams(searchParams);
 
     for (const [key, value] of Object.entries(draftFilters)) {
@@ -171,8 +224,10 @@ export function SearchPage() {
     "propertyType",
     "transactionType",
   ].filter((key) => searchParams.has(key)).length +
-    (searchParams.get("filter") === "rent" &&
-    !searchParams.has("transactionType")
+    (Object.keys(getQuickFilterValues(searchParams)).length > 0 &&
+      !Object.keys(getQuickFilterValues(searchParams)).some((key) =>
+        searchParams.has(key),
+      )
       ? 1
       : 0);
 
@@ -254,12 +309,13 @@ export function SearchPage() {
                 type="number"
                 min="0"
                 value={draftFilters.minRent}
-                onChange={(event) =>
+                onChange={(event) => {
+                  setRentRangeError("");
                   setDraftFilters((filters) => ({
                     ...filters,
                     minRent: event.target.value,
-                  }))
-                }
+                  }));
+                }}
                 placeholder="No minimum"
               />
 
@@ -268,12 +324,13 @@ export function SearchPage() {
                 type="number"
                 min="0"
                 value={draftFilters.maxRent}
-                onChange={(event) =>
+                onChange={(event) => {
+                  setRentRangeError("");
                   setDraftFilters((filters) => ({
                     ...filters,
                     maxRent: event.target.value,
-                  }))
-                }
+                  }));
+                }}
                 placeholder="No maximum"
               />
 
@@ -326,6 +383,14 @@ export function SearchPage() {
                 <option value="Rent">For rent</option>
               </Select>
             </div>
+            {rentRangeError && (
+              <p
+                role="alert"
+                className="mt-3 text-sm font-medium text-brand-burgundy-700"
+              >
+                {rentRangeError}
+              </p>
+            )}
             <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Button
                 type="button"
