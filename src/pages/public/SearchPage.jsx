@@ -62,8 +62,8 @@ function readNumberParam(params, key) {
 }
 
 function readRentInput(value) {
-  if (value === "") return null;
-  const parsedValue = Number(value);
+  if (value.trim() === "") return null;
+  const parsedValue = Number(value.trim());
   return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : null;
 }
 
@@ -217,7 +217,7 @@ export function SearchPage() {
     } else {
       nextParams.set("sort", sort);
     }
-    setSearchParams(nextParams, { replace: true });
+    setSearchParams(nextParams);
   }
 
   function clearSearchAndFilters() {
@@ -334,6 +334,7 @@ export function SearchPage() {
                 type="number"
                 min="0"
                 value={draftFilters.minRent}
+                aria-invalid={Boolean(rentRangeError)}
                 onChange={(event) => {
                   setRentRangeError("");
                   setDraftFilters((filters) => ({
@@ -349,6 +350,7 @@ export function SearchPage() {
                 type="number"
                 min="0"
                 value={draftFilters.maxRent}
+                aria-invalid={Boolean(rentRangeError)}
                 onChange={(event) => {
                   setRentRangeError("");
                   setDraftFilters((filters) => ({
@@ -406,6 +408,7 @@ export function SearchPage() {
               >
                 <option value="">All listing types</option>
                 <option value="Rent">For rent</option>
+                <option value="Sale">For sale</option>
               </Select>
             </div>
             {rentRangeError && (
