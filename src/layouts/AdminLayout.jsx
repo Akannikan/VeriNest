@@ -125,7 +125,7 @@ export function AdminLayout() {
         aria-modal={isMobile && sidebarOpen ? "true" : undefined}
         aria-label="Admin navigation"
         aria-hidden={isMobile && !sidebarOpen ? "true" : undefined}
-        inert={isMobile && !sidebarOpen ? "" : undefined}
+        inert={isMobile && !sidebarOpen ? true : undefined}
         className={`${sidebarOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-50 w-72 bg-brand-purple-950 px-5 py-6 transition-transform duration-200 lg:translate-x-0`}
       >
         <div className="flex items-center justify-between">
