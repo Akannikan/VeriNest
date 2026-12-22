@@ -506,7 +506,6 @@ export function SearchPage() {
                   <PropertyCard
                     key={listing.id}
                     listing={listing}
-                    to={null}
                     showVerificationStatuses
                   />
                 ))}

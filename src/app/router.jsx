@@ -7,6 +7,7 @@ import { NotFound } from "../components/NotFound";
 import { AdminNotFound } from "../components/AdminNotFound";
 import { HomePage } from "../pages/public/HomePage";
 import { SearchPage } from "../pages/public/SearchPage";
+import { PropertyDetailsPage } from "../pages/public/PropertyDetailsPage";
 
 export const router = createBrowserRouter([
   {
@@ -23,6 +24,10 @@ export const router = createBrowserRouter([
           {
             path: "properties",
             element: <SearchPage />,
+          },
+          {
+            path: "properties/:listingId",
+            element: <PropertyDetailsPage />,
           },
           {
             path: "submit-property",

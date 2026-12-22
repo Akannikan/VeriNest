@@ -3,26 +3,40 @@ import { Link } from "react-router-dom";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 
-export function PropertyCard({ listing, to = "/properties", showVerificationStatuses = false }) {
+export function PropertyCard({
+  listing,
+  to,
+  showVerificationStatuses = false,
+}) {
   const isAgentReviewed = listing.agentIdentityReviewStatus === "Details reviewed";
   const isPropertyInspected = listing.physicalInspectionStatus === "Inspected";
+  const destination = to === undefined ? `/properties/${listing.id}` : to;
+  const image = Array.isArray(listing.images)
+    ? listing.images.find(Boolean)
+    : listing.image;
 
   return (
     <Card
-      as={to ? Link : "article"}
-      {...(to ? { to } : {})}
+      as={destination ? Link : "article"}
+      {...(destination ? { to: destination } : {})}
       className={`block min-w-[17rem] overflow-hidden sm:min-w-0 ${
-        to
+        destination
           ? "transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-purple-600/30"
           : ""
       }`}
     >
       <div className="relative h-44 overflow-hidden sm:h-48">
-        <img
-          src={listing.image}
-          alt=""
-          className="h-full w-full object-cover"
-        />
+        {image ? (
+          <img
+            src={image}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="grid h-full place-items-center bg-slate-100 text-sm font-semibold text-slate-500">
+            Image unavailable
+          </div>
+        )}
         <Badge tone="neutral" className="absolute left-3 top-3 bg-white shadow-card">
           Sample listing
         </Badge>
