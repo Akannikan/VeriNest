@@ -72,6 +72,23 @@ function readRentInput(value) {
   return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : null;
 }
 
+function getUrlRentRangeError(params) {
+  const minValue = params.get("minRent");
+  const maxValue = params.get("maxRent");
+  const hasMinRent = params.has("minRent") && minValue !== "";
+  const hasMaxRent = params.has("maxRent") && maxValue !== "";
+  const minRent = readNumberParam(params, "minRent");
+  const maxRent = readNumberParam(params, "maxRent");
+
+  if ((hasMinRent && minRent === null) || (hasMaxRent && maxRent === null)) {
+    return "Enter zero or a positive amount for rent.";
+  }
+  if (minRent !== null && maxRent !== null && minRent > maxRent) {
+    return "Minimum rent cannot be greater than maximum rent.";
+  }
+  return "";
+}
+
 function isSupportedBedroomFilter(value) {
   return ["", "1", "2", "3", "4+"].includes(value);
 }
@@ -96,7 +113,8 @@ export function SearchPage() {
 
   const results = useMemo(() => {
     const search = (searchParams.get("search") || "").trim().toLowerCase();
-    const area = searchParams.get("area") || "";
+    const requestedArea = searchParams.get("area") || "";
+    const area = areas.includes(requestedArea) ? requestedArea : "";
     const hasMinRentParam = searchParams.has("minRent") && searchParams.get("minRent") !== "";
     const hasMaxRentParam = searchParams.has("maxRent") && searchParams.get("maxRent") !== "";
     const minRent = readNumberParam(searchParams, "minRent");
@@ -110,7 +128,7 @@ export function SearchPage() {
     const supportedTransactionType =
       ["Rent", "Sale"].includes(transactionType) ? transactionType : "";
     const supportedPropertyType = resolvedPropertyType
-      ? propertyTypes.includes(resolvedPropertyType)
+      ? (propertyTypes.includes(resolvedPropertyType) ? resolvedPropertyType : "")
       : "";
     const invalidRentRange =
       (hasMinRentParam && minRent === null) ||
@@ -259,6 +277,7 @@ export function SearchPage() {
   );
   const activeFilterCount =
     new Set([...explicitFilterKeys, ...quickFilterKeys]).size;
+  const urlRentRangeError = getUrlRentRangeError(searchParams);
 
   return (
     <main className="min-h-[calc(100vh-12rem)] bg-neutral-50">
@@ -307,6 +326,12 @@ export function SearchPage() {
             )}
           </Button>
         </form>
+
+        {urlRentRangeError && (
+          <p role="alert" className="mt-3 text-sm font-medium text-brand-burgundy-700">
+            {urlRentRangeError}
+          </p>
+        )}
 
         {filtersOpen && (
           <form
