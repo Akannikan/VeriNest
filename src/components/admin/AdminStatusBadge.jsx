@@ -19,6 +19,9 @@ export function AdminStatusBadge({ status }) {
   if (status === "Inspected") {
     return <Badge tone="inspected">Inspected</Badge>;
   }
+  if (status === "Details reviewed") {
+    return <Badge tone="agent-reviewed">Reviewed</Badge>;
+  }
   if (status === "Not inspected") {
     return <Badge tone="not-inspected">Not inspected</Badge>;
   }
