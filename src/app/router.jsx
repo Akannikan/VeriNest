@@ -9,6 +9,8 @@ import { HomePage } from "../pages/public/HomePage";
 import { SearchPage } from "../pages/public/SearchPage";
 import { PropertyDetailsPage } from "../pages/public/PropertyDetailsPage";
 import { PropertySubmissionPage } from "../pages/public/PropertySubmissionPage";
+import { AdminManagementProvider } from "../context/AdminManagementContext";
+import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
 
 export const router = createBrowserRouter([
   {
@@ -42,11 +44,15 @@ export const router = createBrowserRouter([
       },
       {
         path: "admin",
-        element: <AdminLayout />,
+        element: (
+          <AdminManagementProvider>
+            <AdminLayout />
+          </AdminManagementProvider>
+        ),
         children: [
           {
             index: true,
-            element: <RoutePlaceholder title="Admin" />,
+            element: <AdminDashboardPage />,
           },
           {
             path: "*",

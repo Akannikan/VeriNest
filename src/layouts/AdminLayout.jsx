@@ -1,4 +1,10 @@
-import { LayoutDashboard, Menu, ShieldCheck } from "lucide-react";
+import {
+  ClipboardCheck,
+  LayoutDashboard,
+  Menu,
+  ShieldCheck,
+  Building2,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { Brand } from "../components/Brand";
@@ -152,6 +158,48 @@ export function AdminLayout() {
             <LayoutDashboard className="h-5 w-5" />
             Dashboard
           </NavLink>
+          <NavLink
+            to="/admin/properties"
+            onClick={() => {
+              if (isMobile) closeSidebar();
+            }}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-md px-4 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/30 ${
+                isActive ? "bg-brand-purple-700 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
+              }`
+            }
+          >
+            <Building2 className="h-5 w-5" />
+            Properties
+          </NavLink>
+          <NavLink
+            to="/admin/reviews"
+            onClick={() => {
+              if (isMobile) closeSidebar();
+            }}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-md px-4 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/30 ${
+                isActive ? "bg-brand-purple-700 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
+              }`
+            }
+          >
+            <ClipboardCheck className="h-5 w-5" />
+            Listing Reviews
+          </NavLink>
+          <NavLink
+            to="/admin/verification"
+            onClick={() => {
+              if (isMobile) closeSidebar();
+            }}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-md px-4 py-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-white/30 ${
+                isActive ? "bg-brand-purple-700 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
+              }`
+            }
+          >
+            <ShieldCheck className="h-5 w-5" />
+            Verification
+          </NavLink>
         </nav>
 
         <div className="absolute bottom-6 left-5 right-5 rounded-lg border border-white/10 bg-white/5 p-4 text-white">
@@ -173,6 +221,9 @@ export function AdminLayout() {
 
       <main className="lg:pl-72">
         <Container className="py-6 sm:py-8">
+          <div className="mb-6 rounded-[var(--radius-md)] border border-brand-gold-100 bg-brand-gold-100 px-4 py-3 text-sm leading-6 text-[#92610a]">
+            Demonstration mode – administrative changes are temporary and will not be saved permanently.
+          </div>
           <Outlet />
         </Container>
       </main>
