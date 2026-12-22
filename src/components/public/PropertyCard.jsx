@@ -3,6 +3,18 @@ import { Link } from "react-router-dom";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 
+function formatListingAmount(value) {
+  if (value === undefined || value === null || value === "") return "";
+  const numericValue = Number(String(value).replaceAll(",", ""));
+  if (!Number.isFinite(numericValue)) return String(value);
+
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    maximumFractionDigits: 0,
+  }).format(numericValue);
+}
+
 export function PropertyCard({
   listing,
   to,
@@ -12,8 +24,18 @@ export function PropertyCard({
   const isPropertyInspected = listing.physicalInspectionStatus === "Inspected";
   const destination = to === undefined ? `/properties/${listing.id}` : to;
   const image = Array.isArray(listing.images)
-    ? listing.images.find(Boolean)
-    : listing.image;
+    ? listing.images.find(
+        (item) => typeof item === "string" && item.trim() !== "",
+      )
+    : typeof listing.image === "string" && listing.image.trim() !== ""
+      ? listing.image
+      : "";
+  const amount =
+    listing.transactionType === "Sale"
+      ? listing.salePrice ?? listing.price
+      : listing.rent;
+  const amountLabel =
+    listing.transactionType === "Sale" ? "Sale price" : "Annual rent";
 
   return (
     <Card
@@ -43,10 +65,17 @@ export function PropertyCard({
       </div>
 
       <div className="p-4">
-        <p className="text-lg font-black text-brand-purple-900">
-          ₦{listing.rent}
-          <span className="ml-1 text-xs font-medium text-slate-500">/year</span>
-        </p>
+        {amount !== undefined && amount !== null && amount !== "" ? (
+          <p
+            className="text-lg font-black text-brand-purple-900"
+            aria-label={`${amountLabel}: ${formatListingAmount(amount)}`}
+          >
+            {formatListingAmount(amount)}
+            {listing.transactionType !== "Sale" && (
+              <span className="ml-1 text-xs font-medium text-slate-500">/year</span>
+            )}
+          </p>
+        ) : null}
         <h3 className="mt-1 font-bold text-slate-900">{listing.title}</h3>
         <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
           <MapPin className="h-3.5 w-3.5" aria-hidden="true" />

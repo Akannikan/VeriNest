@@ -30,11 +30,14 @@ function formatAmount(value) {
 
 function getListingImages(listing) {
   if (Array.isArray(listing.images)) {
-    return listing.images.filter(
+    const galleryImages = listing.images.filter(
       (image) => typeof image === "string" && image.trim() !== "",
     );
+    if (galleryImages.length > 0) return galleryImages;
   }
-  return listing.image ? [listing.image] : [];
+  return typeof listing.image === "string" && listing.image.trim() !== ""
+    ? [listing.image]
+    : [];
 }
 
 export function PropertyDetailsPage() {
@@ -56,14 +59,18 @@ export function PropertyDetailsPage() {
   }
 
   const images = getListingImages(listing);
-  const selectedImage = images[selectedImageIndex];
+  const safeSelectedImageIndex =
+    images.length > 0
+      ? Math.min(selectedImageIndex, images.length - 1)
+      : 0;
+  const selectedImage = images[safeSelectedImageIndex];
   const isAgentReviewed =
     listing.agentIdentityReviewStatus === "Details reviewed";
   const isPropertyInspected =
     listing.physicalInspectionStatus === "Inspected";
   const amount =
     listing.transactionType === "Sale"
-      ? listing.salePrice || listing.price
+      ? listing.salePrice ?? listing.price
       : listing.rent;
   const relatedListings = sampleListings.filter(
     (item) =>
@@ -124,7 +131,7 @@ export function PropertyDetailsPage() {
               aria-label="Property image gallery"
             >
               <div className="h-64 bg-slate-100 sm:h-[28rem]">
-                {selectedImage && !failedImages[selectedImageIndex] ? (
+                {selectedImage && !failedImages[safeSelectedImageIndex] ? (
                   <img
                     src={selectedImage}
                     alt={`${listing.title} in ${listing.area}`}
@@ -132,7 +139,7 @@ export function PropertyDetailsPage() {
                     onError={() =>
                       setFailedImages((current) => ({
                         ...current,
-                        [selectedImageIndex]: true,
+                        [safeSelectedImageIndex]: true,
                       }))
                     }
                   />
@@ -157,17 +164,18 @@ export function PropertyDetailsPage() {
               {images.length > 1 && (
                 <div
                   className="hide-scrollbar flex gap-2 overflow-x-auto p-3"
+                  role="group"
                   aria-label="Choose a property image"
                 >
                   {images.map((image, index) => (
                     <button
-                      key={image}
+                      key={`${listing.id}-${image}-${index}`}
                       type="button"
                       aria-label={`View image ${index + 1}`}
-                      aria-current={selectedImageIndex === index ? "true" : undefined}
+                      aria-current={safeSelectedImageIndex === index ? "true" : undefined}
                       onClick={() => setSelectedImageIndex(index)}
                       className={`h-16 w-20 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border-2 bg-slate-100 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-purple-600/30 ${
-                        selectedImageIndex === index
+                        safeSelectedImageIndex === index
                           ? "border-brand-purple-600"
                           : "border-transparent"
                       }`}

@@ -8,6 +8,7 @@ import { AdminNotFound } from "../components/AdminNotFound";
 import { HomePage } from "../pages/public/HomePage";
 import { SearchPage } from "../pages/public/SearchPage";
 import { PropertyDetailsPage } from "../pages/public/PropertyDetailsPage";
+import { PropertySubmissionPage } from "../pages/public/PropertySubmissionPage";
 
 export const router = createBrowserRouter([
   {
@@ -31,7 +32,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "submit-property",
-            element: <RoutePlaceholder title="Submit a Property" />,
+            element: <PropertySubmissionPage />,
           },
           {
             path: "*",
