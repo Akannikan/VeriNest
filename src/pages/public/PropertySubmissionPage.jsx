@@ -99,6 +99,11 @@ export function PropertySubmissionPage() {
       (file) =>
         !supportedImageTypes.includes(file.type) || file.size > maxImageSize,
     );
+    const acceptedFiles = selectedFiles.filter(
+      (file) =>
+        supportedImageTypes.includes(file.type) &&
+        file.size <= maxImageSize,
+    );
 
     if (invalidFiles.length > 0) {
       setImageError(
@@ -135,12 +140,14 @@ export function PropertySubmissionPage() {
       ];
     });
 
-    setErrors((current) => {
-      if (!current.images) return current;
-      const next = { ...current };
-      delete next.images;
-      return next;
-    });
+    if (acceptedFiles.length > 0 || images.length > 0) {
+      setErrors((current) => {
+        if (!current.images) return current;
+        const next = { ...current };
+        delete next.images;
+        return next;
+      });
+    }
     event.target.value = "";
   }
 
@@ -207,7 +214,12 @@ export function PropertySubmissionPage() {
       nextErrors.agentName = "Enter the agent or owner's full name.";
     }
     const phoneDigits = form.phone.replace(/\D/g, "");
-    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+    const allowedPhoneCharacters = /^[+\d\s().-]+$/;
+    if (
+      !allowedPhoneCharacters.test(form.phone.trim()) ||
+      phoneDigits.length < 7 ||
+      phoneDigits.length > 15
+    ) {
       nextErrors.phone = "Enter a valid phone number.";
     }
     if (form.email.trim()) {
