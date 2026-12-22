@@ -36,16 +36,21 @@ function getQuickFilterValues(params) {
 
 function readDraftFilters(params) {
   const quickFilterValues = getQuickFilterValues(params);
+  const area = params.get("area") || "";
+  const bedrooms = params.get("bedrooms") || "";
+  const propertyType = params.get("propertyType") || quickFilterValues.propertyType || "";
+  const transactionType =
+    params.get("transactionType") || quickFilterValues.transactionType || "";
 
   return {
-    area: params.get("area") || "",
+    area: areas.includes(area) ? area : "",
     minRent: params.get("minRent") || "",
     maxRent: params.get("maxRent") || "",
-    bedrooms: params.get("bedrooms") || "",
-    propertyType:
-      params.get("propertyType") || quickFilterValues.propertyType || "",
-    transactionType:
-      params.get("transactionType") || quickFilterValues.transactionType || "",
+    bedrooms: isSupportedBedroomFilter(bedrooms) ? bedrooms : "",
+    propertyType: propertyTypes.includes(propertyType) ? propertyType : "",
+    transactionType: ["", "Rent", "Sale"].includes(transactionType)
+      ? transactionType
+      : "",
   };
 }
 
@@ -451,7 +456,11 @@ export function SearchPage() {
               <span className="font-semibold">Sort by</span>
               <Select
                 aria-label="Sort properties"
-                value={searchParams.get("sort") || "recommended"}
+                value={
+                  ["rent-low", "rent-high"].includes(searchParams.get("sort"))
+                    ? searchParams.get("sort")
+                    : "recommended"
+                }
                 onChange={(event) => updateSort(event.target.value)}
                 className="min-w-40"
               >
