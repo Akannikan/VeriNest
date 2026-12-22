@@ -28,9 +28,6 @@ const quickFilterMap = {
   buy: { transactionType: "Sale" },
   apartment: { propertyType: "Apartment" },
   duplex: { propertyType: "Duplex" },
-  area: {},
-  budget: {},
-  bedrooms: {},
 };
 
 function getQuickFilterValues(params) {
@@ -56,12 +53,12 @@ function rentAsNumber(rent) {
   return Number(rent.replaceAll(",", ""));
 }
 
-function readNumberParam(params, key, fallback) {
+function readNumberParam(params, key) {
   const value = params.get(key);
-  if (value === null || value === "") return fallback;
+  if (value === null || value === "") return null;
 
   const parsedValue = Number(value);
-  return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : fallback;
+  return Number.isFinite(parsedValue) && parsedValue >= 0 ? parsedValue : null;
 }
 
 function readRentInput(value) {
@@ -95,8 +92,10 @@ export function SearchPage() {
   const results = useMemo(() => {
     const search = (searchParams.get("search") || "").trim().toLowerCase();
     const area = searchParams.get("area") || "";
-    const minRent = readNumberParam(searchParams, "minRent", 0);
-    const maxRent = readNumberParam(searchParams, "maxRent", Infinity);
+    const hasMinRentParam = searchParams.has("minRent") && searchParams.get("minRent") !== "";
+    const hasMaxRentParam = searchParams.has("maxRent") && searchParams.get("maxRent") !== "";
+    const minRent = readNumberParam(searchParams, "minRent");
+    const maxRent = readNumberParam(searchParams, "maxRent");
     const bedrooms = searchParams.get("bedrooms") || "";
     const quickFilterValues = getQuickFilterValues(searchParams);
     const transactionType =
@@ -105,6 +104,13 @@ export function SearchPage() {
       searchParams.get("propertyType") || quickFilterValues.propertyType || "";
     const supportedTransactionType =
       ["Rent", "Sale"].includes(transactionType) ? transactionType : "";
+    const supportedPropertyType = resolvedPropertyType
+      ? propertyTypes.includes(resolvedPropertyType)
+      : "";
+    const invalidRentRange =
+      (hasMinRentParam && minRent === null) ||
+      (hasMaxRentParam && maxRent === null) ||
+      (minRent !== null && maxRent !== null && minRent > maxRent);
 
     const filtered = publishedListings.filter((listing) => {
       const matchesSearch =
@@ -114,15 +120,19 @@ export function SearchPage() {
           .includes(search);
       const matchesArea = !area || listing.area === area;
       const listingRent = rentAsNumber(listing.rent);
-      const matchesBudget = listingRent >= minRent && listingRent <= maxRent;
+      const matchesBudget =
+        !invalidRentRange &&
+        (minRent === null || listingRent >= minRent) &&
+        (maxRent === null || listingRent <= maxRent);
       const matchesBedrooms =
-        !isSupportedBedroomFilter(bedrooms) ||
         !bedrooms ||
-        (bedrooms === "4+" ? listing.bedrooms >= 4 : listing.bedrooms === Number(bedrooms));
-        const matchesType = !resolvedPropertyType || listing.propertyType === resolvedPropertyType;
+        (isSupportedBedroomFilter(bedrooms) &&
+          (bedrooms === "4+" ? listing.bedrooms >= 4 : listing.bedrooms === Number(bedrooms)));
+      const matchesType =
+        !resolvedPropertyType || listing.propertyType === supportedPropertyType;
       const matchesTransaction =
-          !supportedTransactionType ||
-          listing.transactionType === supportedTransactionType;
+        !transactionType ||
+        listing.transactionType === supportedTransactionType;
 
       return (
         matchesSearch &&
@@ -211,25 +221,39 @@ export function SearchPage() {
   }
 
   function clearSearchAndFilters() {
+    const nextParams = new URLSearchParams(searchParams);
+    [
+      "search",
+      "area",
+      "minRent",
+      "maxRent",
+      "bedrooms",
+      "propertyType",
+      "transactionType",
+      "filter",
+      "sort",
+    ].forEach((key) => nextParams.delete(key));
+
     setSearchInput("");
-    setSearchParams({});
+    setDraftFilters(readDraftFilters(new URLSearchParams()));
+    setRentRangeError("");
+    setSearchParams(nextParams);
     setFiltersOpen(false);
   }
 
-  const activeFilterCount = [
+  const explicitFilterKeys = [
     "area",
     "minRent",
     "maxRent",
     "bedrooms",
     "propertyType",
     "transactionType",
-  ].filter((key) => searchParams.has(key)).length +
-    (Object.keys(getQuickFilterValues(searchParams)).length > 0 &&
-      !Object.keys(getQuickFilterValues(searchParams)).some((key) =>
-        searchParams.has(key),
-      )
-      ? 1
-      : 0);
+  ].filter((key) => searchParams.has(key) && searchParams.get(key) !== "");
+  const quickFilterKeys = Object.keys(getQuickFilterValues(searchParams)).filter(
+    (key) => !searchParams.has(key),
+  );
+  const activeFilterCount =
+    new Set([...explicitFilterKeys, ...quickFilterKeys]).size;
 
   return (
     <main className="min-h-[calc(100vh-12rem)] bg-neutral-50">
