@@ -65,10 +65,30 @@ export function PropertyDetailsPage() {
       ? Math.min(selectedImageIndex, images.length - 1)
       : 0;
   const selectedImage = images[safeSelectedImageIndex];
-  const isAgentReviewed =
-    listing.agentIdentityReviewStatus === "Details reviewed";
-  const isPropertyInspected =
-    listing.physicalInspectionStatus === "Inspected";
+  const identityStatus = listing.agentIdentityReviewStatus || "Not reviewed";
+  const inspectionStatus = listing.physicalInspectionStatus || "Not inspected";
+  const identityLabel =
+    identityStatus === "Verified"
+      ? "Identity verified"
+      : identityStatus === "Pending review"
+        ? "Identity review pending"
+        : identityStatus === "Rejected"
+          ? "Identity review rejected"
+          : identityStatus === "Details reviewed"
+            ? "Details reviewed — outcome not confirmed"
+            : "Identity not reviewed";
+  const inspectionLabel =
+    inspectionStatus === "Verified"
+      ? "Inspection verified"
+      : inspectionStatus === "Failed"
+        ? "Inspection failed"
+        : inspectionStatus === "Inspection scheduled"
+          ? "Inspection scheduled"
+          : inspectionStatus === "Inspection in progress"
+            ? "Inspection in progress"
+            : inspectionStatus === "Inspected"
+              ? "Inspected — outcome not confirmed"
+              : "Not inspected";
   const amount =
     listing.transactionType === "Sale"
       ? listing.salePrice ?? listing.price
@@ -282,14 +302,14 @@ export function PropertyDetailsPage() {
               <div className="mt-4 space-y-2">
                 <div className="flex items-center justify-between gap-3 rounded-lg bg-neutral-50 p-3">
                   <span className="text-sm text-slate-600">Agent identity</span>
-                  <Badge tone={isAgentReviewed ? "agent-reviewed" : "agent-not-reviewed"}>
-                    {isAgentReviewed ? "Reviewed" : "Not reviewed"}
+                  <Badge tone={identityStatus === "Verified" ? "agent-reviewed" : "agent-not-reviewed"}>
+                    {identityLabel}
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between gap-3 rounded-lg bg-neutral-50 p-3">
                   <span className="text-sm text-slate-600">Physical inspection</span>
-                  <Badge tone={isPropertyInspected ? "inspected" : "not-inspected"}>
-                    {isPropertyInspected ? "Inspected" : "Not inspected"}
+                  <Badge tone={inspectionStatus === "Verified" ? "inspected" : "not-inspected"}>
+                    {inspectionLabel}
                   </Badge>
                 </div>
               </div>

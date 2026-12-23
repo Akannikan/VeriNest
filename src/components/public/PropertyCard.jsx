@@ -20,8 +20,32 @@ export function PropertyCard({
   to,
   showVerificationStatuses = false,
 }) {
-  const isAgentReviewed = listing.agentIdentityReviewStatus === "Details reviewed";
-  const isPropertyInspected = listing.physicalInspectionStatus === "Inspected";
+  const identityStatus = listing.agentIdentityReviewStatus || "Not reviewed";
+  const inspectionStatus = listing.physicalInspectionStatus || "Not inspected";
+  const identityLabel =
+    identityStatus === "Verified"
+      ? "Identity verified"
+      : identityStatus === "Pending review"
+        ? "Identity review pending"
+        : identityStatus === "Rejected"
+          ? "Identity review rejected"
+          : identityStatus === "Details reviewed"
+            ? "Details reviewed — outcome not confirmed"
+            : "Identity not reviewed";
+  const inspectionLabel =
+    inspectionStatus === "Verified"
+      ? "Inspection verified"
+      : inspectionStatus === "Failed"
+        ? "Inspection failed"
+        : inspectionStatus === "Inspection scheduled"
+          ? "Inspection scheduled"
+          : inspectionStatus === "Inspection in progress"
+            ? "Inspection in progress"
+            : inspectionStatus === "Inspected"
+              ? "Inspected — outcome not confirmed"
+              : "Not inspected";
+  const identityVerified = identityStatus === "Verified";
+  const inspectionVerified = inspectionStatus === "Verified";
   const destination = to === undefined ? `/properties/${listing.id}` : to;
   const image = Array.isArray(listing.images)
     ? listing.images.find(
@@ -93,11 +117,11 @@ export function PropertyCard({
         </div>
         {showVerificationStatuses && (
           <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
-            <Badge tone={isAgentReviewed ? "agent-reviewed" : "agent-not-reviewed"}>
-              Agent identity: {isAgentReviewed ? "Reviewed" : "Not reviewed"}
+            <Badge tone={identityVerified ? "agent-reviewed" : "agent-not-reviewed"}>
+              Agent identity: {identityLabel}
             </Badge>
-            <Badge tone={isPropertyInspected ? "inspected" : "not-inspected"}>
-              Physical inspection: {isPropertyInspected ? "Inspected" : "Not inspected"}
+            <Badge tone={inspectionVerified ? "inspected" : "not-inspected"}>
+              Physical inspection: {inspectionLabel}
             </Badge>
           </div>
         )}

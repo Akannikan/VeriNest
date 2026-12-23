@@ -28,10 +28,13 @@ export function AdminDashboardPage() {
   const returnedForCorrection = listings.filter(
     (listing) => listing.publicationStatus === "Returned for Correction",
   ).length;
-  const awaitingVerification = listings.filter(
+  const identityReviews = listings.filter(
     (listing) =>
-      listing.agentIdentityReviewStatus !== "Details reviewed" ||
-      listing.physicalInspectionStatus !== "Inspected",
+      listing.agentIdentityReviewStatus !== "Verified",
+  ).length;
+  const physicalInspections = listings.filter(
+    (listing) =>
+      listing.physicalInspectionStatus !== "Verified",
   ).length;
 
   return (
@@ -83,9 +86,15 @@ export function AdminDashboardPage() {
           icon={RotateCcw}
         />
         <AdminMetricCard
-          label="Awaiting verification"
-          value={awaitingVerification}
-          description="Records with one or more unverified statuses"
+          label="Agent identity reviews"
+          value={identityReviews}
+          description="Records awaiting identity confirmation"
+          icon={ShieldAlert}
+        />
+        <AdminMetricCard
+          label="Physical inspections"
+          value={physicalInspections}
+          description="Records awaiting inspection confirmation"
           icon={ShieldAlert}
         />
       </section>

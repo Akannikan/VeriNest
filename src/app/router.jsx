@@ -15,6 +15,8 @@ import { AdminReviewQueuePage } from "../pages/admin/AdminReviewQueuePage";
 import { AdminPropertiesPage } from "../pages/admin/AdminPropertiesPage";
 import { AdminPropertyDetailsPage } from "../pages/admin/AdminPropertyDetailsPage";
 import { AdminPropertyReviewPage } from "../pages/admin/AdminPropertyReviewPage";
+import { AdminVerificationQueuePage } from "../pages/admin/AdminVerificationQueuePage";
+import { AdminVerificationDetailPage } from "../pages/admin/AdminVerificationDetailPage";
 
 export const router = createBrowserRouter([
   {
@@ -73,6 +75,14 @@ export const router = createBrowserRouter([
           {
             path: "reviews/:listingId",
             element: <AdminPropertyReviewPage />,
+          },
+          {
+            path: "verification",
+            element: <AdminVerificationQueuePage />,
+          },
+          {
+            path: "verification/:listingId",
+            element: <AdminVerificationDetailPage />,
           },
           {
             path: "*",
