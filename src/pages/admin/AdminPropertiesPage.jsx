@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { Link } from "react-router-dom";
 import { AdminPropertyTable } from "../../components/admin/AdminPropertyTable";
-import { AdminStatusBadge } from "../../components/admin/AdminStatusBadge";
 import { useAdminManagement } from "../../context/AdminManagementContext";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
@@ -81,6 +79,7 @@ export function AdminPropertiesPage() {
             <option value="Published">Published</option>
             <option value="Pending review">Pending review</option>
             <option value="Rejected">Rejected</option>
+            <option value="Returned for Correction">Returned for correction</option>
             <option value="Draft">Draft</option>
           </Select>
           <Select

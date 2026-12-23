@@ -10,6 +10,9 @@ export function AdminStatusBadge({ status }) {
   if (status === "Rejected") {
     return <Badge tone="rejected" dot>Rejected</Badge>;
   }
+  if (status === "Returned for Correction") {
+    return <Badge tone="pending" dot>Returned for correction</Badge>;
+  }
   if (status === "Draft") {
     return <Badge tone="neutral" dot>Draft</Badge>;
   }

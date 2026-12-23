@@ -2,6 +2,7 @@ import {
   Clock3,
   FileCheck2,
   Layers3,
+  RotateCcw,
   ShieldAlert,
   XCircle,
 } from "lucide-react";
@@ -23,6 +24,9 @@ export function AdminDashboardPage() {
   ).length;
   const rejected = listings.filter(
     (listing) => listing.publicationStatus === "Rejected",
+  ).length;
+  const returnedForCorrection = listings.filter(
+    (listing) => listing.publicationStatus === "Returned for Correction",
   ).length;
   const awaitingVerification = listings.filter(
     (listing) =>
@@ -69,8 +73,14 @@ export function AdminDashboardPage() {
         <AdminMetricCard
           label="Rejected properties"
           value={rejected}
-          description="No rejected records in the current sample"
+          description="Listings declined during review"
           icon={XCircle}
+        />
+        <AdminMetricCard
+          label="Returned for correction"
+          value={returnedForCorrection}
+          description="Listings awaiting updated information"
+          icon={RotateCcw}
         />
         <AdminMetricCard
           label="Awaiting verification"

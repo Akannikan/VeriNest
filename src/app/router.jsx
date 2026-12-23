@@ -11,6 +11,7 @@ import { PropertyDetailsPage } from "../pages/public/PropertyDetailsPage";
 import { PropertySubmissionPage } from "../pages/public/PropertySubmissionPage";
 import { AdminManagementProvider } from "../context/AdminManagementContext";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
+import { AdminReviewQueuePage } from "../pages/admin/AdminReviewQueuePage";
 import { AdminPropertiesPage } from "../pages/admin/AdminPropertiesPage";
 import { AdminPropertyDetailsPage } from "../pages/admin/AdminPropertyDetailsPage";
 import { AdminPropertyReviewPage } from "../pages/admin/AdminPropertyReviewPage";
@@ -18,7 +19,11 @@ import { AdminPropertyReviewPage } from "../pages/admin/AdminPropertyReviewPage"
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <App />,
+    element: (
+      <AdminManagementProvider>
+        <App />
+      </AdminManagementProvider>
+    ),
     children: [
       {
         element: <PublicLayout />,
@@ -47,15 +52,15 @@ export const router = createBrowserRouter([
       },
       {
         path: "admin",
-        element: (
-          <AdminManagementProvider>
-            <AdminLayout />
-          </AdminManagementProvider>
-        ),
+        element: <AdminLayout />,
         children: [
           {
             index: true,
             element: <AdminDashboardPage />,
+          },
+          {
+            path: "reviews",
+            element: <AdminReviewQueuePage />,
           },
           {
             path: "properties",

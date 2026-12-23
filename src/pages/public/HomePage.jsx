@@ -11,7 +11,7 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { PropertyCard } from "../../components/public/PropertyCard";
-import { sampleListings } from "../../constants/sampleListings";
+import { useAdminManagement } from "../../context/AdminManagementContext";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Container } from "../../components/ui/Container";
@@ -27,6 +27,7 @@ const quickFilters = [
 
 export function HomePage() {
   const navigate = useNavigate();
+  const { listings } = useAdminManagement();
   const [query, setQuery] = useState("");
 
   function handleSearch(event) {
@@ -126,7 +127,7 @@ export function HomePage() {
           />
 
           <div className="hide-scrollbar grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {sampleListings
+            {listings
               .filter((listing) => listing.publicationStatus === "Published")
               .map((listing) => (
                 <PropertyCard key={listing.id} listing={listing} />

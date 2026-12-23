@@ -12,16 +12,7 @@ import { Container } from "../../components/ui/Container";
 import { Input } from "../../components/ui/Input";
 import { SectionHeading } from "../../components/ui/SectionHeading";
 import { Select } from "../../components/ui/Select";
-import { sampleListings } from "../../constants/sampleListings";
-
-const publishedListings = sampleListings.filter(
-  (listing) => listing.publicationStatus === "Published",
-);
-
-const areas = [...new Set(publishedListings.map((listing) => listing.area))].sort();
-const propertyTypes = [
-  ...new Set(publishedListings.map((listing) => listing.propertyType)),
-].sort();
+import { useAdminManagement } from "../../context/AdminManagementContext";
 
 const quickFilterMap = {
   rent: { transactionType: "Rent" },
@@ -34,7 +25,7 @@ function getQuickFilterValues(params) {
   return quickFilterMap[params.get("filter")] || {};
 }
 
-function readDraftFilters(params) {
+function readDraftFilters(params, areas, propertyTypes) {
   const quickFilterValues = getQuickFilterValues(params);
   const area = params.get("area") || "";
   const bedrooms = params.get("bedrooms") || "";
@@ -95,9 +86,22 @@ function isSupportedBedroomFilter(value) {
 
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { listings } = useAdminManagement();
+  const publishedListings = useMemo(
+    () => listings.filter((listing) => listing.publicationStatus === "Published"),
+    [listings],
+  );
+  const areas = useMemo(
+    () => [...new Set(publishedListings.map((listing) => listing.area).filter(Boolean))].sort(),
+    [publishedListings],
+  );
+  const propertyTypes = useMemo(
+    () => [...new Set(publishedListings.map((listing) => listing.propertyType).filter(Boolean))].sort(),
+    [publishedListings],
+  );
   const [searchInput, setSearchInput] = useState(searchParams.get("search") || "");
   const [draftFilters, setDraftFilters] = useState(() =>
-    readDraftFilters(searchParams),
+    readDraftFilters(searchParams, areas, propertyTypes),
   );
   const [filtersOpen, setFiltersOpen] = useState(
     Boolean(searchParams.get("filter")),
@@ -106,10 +110,10 @@ export function SearchPage() {
 
   useEffect(() => {
     setSearchInput(searchParams.get("search") || "");
-    setDraftFilters(readDraftFilters(searchParams));
+    setDraftFilters(readDraftFilters(searchParams, areas, propertyTypes));
     setFiltersOpen(Boolean(searchParams.get("filter")));
     setRentRangeError("");
-  }, [searchParams]);
+  }, [searchParams, areas, propertyTypes]);
 
   const results = useMemo(() => {
     const search = (searchParams.get("search") || "").trim().toLowerCase();
@@ -179,7 +183,7 @@ export function SearchPage() {
     }
 
     return sorted;
-  }, [searchParams]);
+  }, [searchParams, publishedListings, areas, propertyTypes]);
 
   function submitSearch(event) {
     event.preventDefault();
@@ -258,7 +262,7 @@ export function SearchPage() {
     ].forEach((key) => nextParams.delete(key));
 
     setSearchInput("");
-    setDraftFilters(readDraftFilters(new URLSearchParams()));
+    setDraftFilters(readDraftFilters(new URLSearchParams(), areas, propertyTypes));
     setRentRangeError("");
     setSearchParams(nextParams);
     setFiltersOpen(false);

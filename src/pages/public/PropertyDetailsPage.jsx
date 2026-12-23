@@ -14,7 +14,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Container } from "../../components/ui/Container";
 import { NotFound } from "../../components/NotFound";
-import { sampleListings } from "../../constants/sampleListings";
+import { useAdminManagement } from "../../context/AdminManagementContext";
 
 function formatAmount(value) {
   if (value === undefined || value === null || value === "") return "";
@@ -42,7 +42,8 @@ function getListingImages(listing) {
 
 export function PropertyDetailsPage() {
   const { listingId } = useParams();
-  const listing = sampleListings.find(
+  const { listings } = useAdminManagement();
+  const listing = listings.find(
     (item) =>
       item.id === listingId && item.publicationStatus === "Published",
   );
@@ -72,7 +73,7 @@ export function PropertyDetailsPage() {
     listing.transactionType === "Sale"
       ? listing.salePrice ?? listing.price
       : listing.rent;
-  const relatedListings = sampleListings.filter(
+  const relatedListings = listings.filter(
     (item) =>
       item.publicationStatus === "Published" && item.id !== listing.id,
   );
