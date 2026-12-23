@@ -11,6 +11,9 @@ import { PropertyDetailsPage } from "../pages/public/PropertyDetailsPage";
 import { PropertySubmissionPage } from "../pages/public/PropertySubmissionPage";
 import { AdminManagementProvider } from "../context/AdminManagementContext";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
+import { AdminPropertiesPage } from "../pages/admin/AdminPropertiesPage";
+import { AdminPropertyDetailsPage } from "../pages/admin/AdminPropertyDetailsPage";
+import { AdminPropertyReviewPage } from "../pages/admin/AdminPropertyReviewPage";
 
 export const router = createBrowserRouter([
   {
@@ -53,6 +56,18 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: <AdminDashboardPage />,
+          },
+          {
+            path: "properties",
+            element: <AdminPropertiesPage />,
+          },
+          {
+            path: "properties/:listingId",
+            element: <AdminPropertyDetailsPage />,
+          },
+          {
+            path: "reviews/:listingId",
+            element: <AdminPropertyReviewPage />,
           },
           {
             path: "*",
